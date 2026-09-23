@@ -24,5 +24,6 @@ Authorization: Basic c3VwZXJ1c2VyOlNZUw==
 
 ### Delete a document (replace <uid> with actual uid from add response)
 
-DELETE http://localhost:881/api/sc/demo/v1/documents/<uid>
+# DELETE http://localhost:881/api/sc/demo/v1/documents/<uid>
+DELETE http://localhost:881/api/sc/demo/v1/documents/cdaff3df-a61c-4535-97a9-ea399cd17938
 Authorization: Basic c3VwZXJ1c2VyOlNZUw==

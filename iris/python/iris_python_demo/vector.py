@@ -6,20 +6,39 @@ import iris
 from openai import AzureOpenAI
 
 
+def _is_placeholder(value):
+    return "<" in value and ">" in value
+
+
+def _required_env(name, invalid_names):
+    value = os.environ.get(name, "").strip()
+    if not value or _is_placeholder(value):
+        invalid_names.append(name)
+    return value
+
+
 class VectorSearch:
 
-    def __init__(self, table_name="Demo_Vector.Document", model="text-embedding-3-large"):
+    def __init__(self, table_name="Demo_Vector.Document", model="text-embedding-3-large", dimension=3072):
         self.table_name = table_name
         self.model = model
+        self.dimension = dimension
+        invalid_names = []
+        api_key = _required_env("AZURE_OPENAI_API_KEY", invalid_names)
+        azure_endpoint = _required_env("AZURE_OPENAI_ENDPOINT", invalid_names)
+        deployment = _required_env("AZURE_OPENAI_EMBEDDING_DEPLOYMENT", invalid_names)
+        if invalid_names:
+            names = ", ".join(invalid_names)
+            raise RuntimeError(f"Invalid Azure OpenAI configuration: set {names} in .env and restart the containers")
+        self.deployment = deployment
         self.client = AzureOpenAI(
-            api_key=os.environ["AZURE_OPENAI_API_KEY"],
-            azure_endpoint=os.environ["AZURE_OPENAI_ENDPOINT"],
+            api_key=api_key,
+            azure_endpoint=azure_endpoint,
             api_version=os.environ.get("AZURE_OPENAI_API_VERSION", "2024-12-01-preview"),
         )
 
     def _embed(self, text):
-        deployment = os.environ.get("AZURE_OPENAI_EMBEDDING_DEPLOYMENT", self.model)
-        response = self.client.embeddings.create(input=text, model=deployment)
+        response = self.client.embeddings.create(input=text, model=self.deployment)
         return response.data[0].embedding
 
     def add_document(self, text, metadata=None):
@@ -30,7 +49,7 @@ class VectorSearch:
         sql = (
             f"INSERT INTO {self.table_name} "
             f"(uid, document, embedding, timestamp, metadata) "
-            f"VALUES (?, ?, TO_VECTOR(?,DOUBLE), CURRENT_TIMESTAMP, ?)"
+            f"VALUES (?, ?, TO_VECTOR(?, DOUBLE, {self.dimension}), CURRENT_TIMESTAMP, ?)"
         )
         stmt = iris.sql.prepare(sql)
         stmt.execute(uid, text, str(embedding), metadata_str)
@@ -42,10 +61,10 @@ class VectorSearch:
 
         sql = (
             f"SELECT TOP ? uid, document, metadata, "
-            f"VECTOR_DOT_PRODUCT(embedding, TO_VECTOR(?,DOUBLE)) AS score "
+            f"VECTOR_DOT_PRODUCT(embedding, TO_VECTOR(?, DOUBLE, {self.dimension})) AS score "
             f"FROM {self.table_name} "
-            f"WHERE VECTOR_DOT_PRODUCT(embedding, TO_VECTOR(?,DOUBLE)) > ? "
-            f"ORDER BY VECTOR_DOT_PRODUCT(embedding, TO_VECTOR(?,DOUBLE)) DESC"
+            f"WHERE VECTOR_DOT_PRODUCT(embedding, TO_VECTOR(?, DOUBLE, {self.dimension})) > ? "
+            f"ORDER BY VECTOR_DOT_PRODUCT(embedding, TO_VECTOR(?, DOUBLE, {self.dimension})) DESC"
         )
         stmt = iris.sql.prepare(sql)
         rs = stmt.execute(k, embedding_str, embedding_str, threshold, embedding_str)
