@@ -10,6 +10,97 @@ Authorization: Basic c3VwZXJ1c2VyOlNZUw==
         }
 }
 
+### Add a long document (IRIS vector search overview, external source: docs.intersystems.com)
+POST http://localhost:881/api/sc/demo/v1/documents
+Content-Type: application/json
+Authorization: Basic c3VwZXJ1c2VyOlNZUw==
+
+{
+    "text": "InterSystems IRIS data platform introduces a native VECTOR data type and vector search capabilities directly in SQL. Vectors can be stored in regular table columns declared as VECTOR(DOUBLE, 384) or VECTOR(DECIMAL, 768), and compared using built-in functions such as VECTOR_COSINE and VECTOR_DOT_PRODUCT. To accelerate similarity queries on large collections, IRIS offers Approximate Nearest Neighbor indexes based on the Hierarchical Navigable Small World (HNSW) algorithm. An HNSW index builds a multi-layer proximity graph: upper layers contain few nodes with long-range links that allow fast navigation, while the bottom layer contains all vectors with short-range links for fine-grained search. Parameters such as M (maximum number of connections per node) and efConstruction (size of the dynamic candidate list at build time) control the trade-off between recall, build time, memory consumption and query latency. Embeddings are typically produced by an external model, for instance a sentence-transformers model run through Embedded Python, or by a remote provider invoked via the EMBEDDING() SQL function configured with %Embedding.Config. Combined with the Interoperability framework, IRIS can ingest documents from files, REST endpoints, message queues or relational databases, split them into chunks, compute embeddings, and store both text and vectors transactionally. This enables Retrieval-Augmented Generation (RAG) architectures where a large language model is grounded with the most relevant passages retrieved by similarity search, reducing hallucinations and allowing answers to cite their sources. Because vectors live in the same engine as operational data, queries can mix semantic similarity with classic SQL predicates (dates, tenants, access rights, metadata filters) without synchronizing a separate vector database.",
+    "metadata": {
+        "source": "https://docs.intersystems.com/iris/csp/docbook/DocBook.UI.Page.cls?KEY=GSQL_vecsearch",
+        "origin": "external",
+        "title": "Vector Search in InterSystems IRIS",
+        "language": "en"
+    }
+}
+
+### Add a long document (external: Wikipedia - Retrieval-augmented generation)
+POST http://localhost:881/api/sc/demo/v1/documents
+Content-Type: application/json
+Authorization: Basic c3VwZXJ1c2VyOlNZUw==
+
+{
+    "text": "Retrieval-augmented generation (RAG) is a technique that enables large language models to retrieve and incorporate new information from external data sources before generating a response. With RAG, the model first consults a specified set of documents, supplementing information from its pre-existing training data. This allows models to use domain-specific and updated information that was not part of their original training corpus. RAG improves the accuracy of generative systems by reducing the likelihood of hallucinations, and makes it possible to provide references so that users can verify the content. The process typically involves two phases: retrieval and content generation. In the retrieval phase, algorithms search for and retrieve snippets of information relevant to the user's prompt or question. In open-domain consumer settings, these sources may include indexed internet documents; in closed-domain enterprise settings, a narrower set of internal sources is used for added security and reliability. The retrieved content is then appended to the prompt as context. In the generation phase, the language model produces an answer based on both the original query and the retrieved passages. Typical pipelines split documents into chunks of a few hundred tokens, encode each chunk into a dense vector with an embedding model, and index the vectors in a vector database for approximate nearest neighbor search. Improvements include hybrid search that combines keyword (BM25) and semantic retrieval, re-ranking of candidates with cross-encoders, query rewriting, and iterative or agentic retrieval where the model decides when and what to search for.",
+    "metadata": {
+        "source": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "origin": "external",
+        "title": "Retrieval-augmented generation",
+        "language": "en"
+    }
+}
+
+### Add a long document in French (external: Wikipedia - Base de données vectorielle)
+POST http://localhost:881/api/sc/demo/v1/documents
+Content-Type: application/json
+Authorization: Basic c3VwZXJ1c2VyOlNZUw==
+
+{
+    "text": "Une base de données vectorielle est un type de base de données qui stocke, gère et interroge des données sous forme de vecteurs de grande dimension, appelés plongements lexicaux ou embeddings. Ces vecteurs sont produits par des modèles d'apprentissage automatique qui transforment du texte, des images, de l'audio ou d'autres contenus en représentations numériques où la proximité géométrique reflète la proximité sémantique. La recherche ne repose plus sur une correspondance exacte de mots-clés mais sur la similarité entre vecteurs, mesurée par la distance cosinus, la distance euclidienne ou le produit scalaire. Pour rester performantes sur des millions, voire des milliards de vecteurs, ces bases utilisent des index approximatifs tels que HNSW, IVF ou les graphes de proximité, qui sacrifient une faible part de précision contre des temps de réponse de quelques millisecondes. Les cas d'usage incluent la recherche sémantique, les systèmes de recommandation, la détection de doublons ou d'anomalies, et surtout la génération augmentée par récupération, qui permet à un grand modèle de langage de s'appuyer sur des documents d'entreprise à jour. Le choix d'une solution dépend du volume de données, de la latence attendue, de la nécessité de filtrer sur des métadonnées, de la cohérence transactionnelle et de l'intégration avec le reste du système d'information.",
+    "metadata": {
+        "source": "https://fr.wikipedia.org/wiki/Base_de_donn%C3%A9es_vectorielle",
+        "origin": "external",
+        "title": "Base de données vectorielle",
+        "language": "fr"
+    }
+}
+
+### Add a document from an external API (arXiv abstract - Attention Is All You Need)
+POST http://localhost:881/api/sc/demo/v1/documents
+Content-Type: application/json
+Authorization: Basic c3VwZXJ1c2VyOlNZUw==
+
+{
+    "text": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train. Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU. On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature. We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data.",
+    "metadata": {
+        "source": "https://arxiv.org/abs/1706.03762",
+        "origin": "external",
+        "title": "Attention Is All You Need",
+        "authors": ["Vaswani", "Shazeer", "Parmar", "Uszkoreit", "Jones", "Gomez", "Kaiser", "Polosukhin"],
+        "year": 2017
+    }
+}
+
+### Add a very large document (multi-paragraph, report-style, rich metadata)
+POST http://localhost:881/api/sc/demo/v1/documents
+Content-Type: application/json
+Authorization: Basic c3VwZXJ1c2VyOlNZUw==
+
+{
+    "text": "1. Introduction\nHealthcare interoperability depends on the reliable exchange of clinical data between heterogeneous systems. HL7 v2 messages remain widely deployed for admissions, discharges, transfers, laboratory results and orders, while FHIR R4 resources exposed through RESTful APIs are increasingly used for patient access, mobile applications and analytics.\n\n2. Architecture\nA typical integration platform receives messages through inbound business services (TCP, HTTP, file, SFTP), routes them through business processes that apply validation, transformation and enrichment, and delivers them via business operations to downstream systems. Every message is persisted with full tracing, enabling replay, auditing and root-cause analysis. Queues provide back-pressure, and production settings allow tuning of pool sizes, retry policies and alert thresholds.\n\n3. Data transformation\nDTL transformations map source structures to target structures, including code translation through lookup tables, date normalization, and conditional logic. Reusable sub-transformations reduce duplication. Unit tests with representative sample messages help detect regressions when mappings evolve.\n\n4. Security and compliance\nAccess control relies on role-based permissions, TLS for transport encryption, and database encryption for data at rest. Audit logs record logins, configuration changes and access to sensitive records. Compliance with GDPR and HIPAA requires data minimization, consent management, retention policies and the ability to export or erase personal data on request.\n\n5. High availability and scalability\nMirroring provides automatic failover between primary and backup nodes, with an optional asynchronous disaster-recovery member in another site. Horizontal scaling is achieved through ECP application servers or by sharding large analytical tables. Monitoring with System Monitor, Prometheus-compatible metrics and log aggregation allows operations teams to anticipate saturation.\n\n6. AI augmentation\nVector search and large language models can be used to summarize clinical notes, classify incoming documents, suggest codes (ICD-10, SNOMED CT, LOINC) and answer natural-language questions over the patient record. Retrieval is restricted by the caller's permissions, and generated answers include references to the underlying documents so clinicians can verify them.\n\n7. Conclusion\nCombining a robust interoperability backbone with native vector search allows organizations to unify operational and semantic access to their data, reduce integration complexity and deliver trustworthy AI-assisted workflows.",
+    "metadata": {
+        "source": "internal-report",
+        "origin": "external",
+        "title": "Healthcare interoperability and AI - reference architecture",
+        "department": "integration",
+        "version": "1.0",
+        "tags": ["hl7", "fhir", "interoperability", "vector-search", "rag", "security", "mirroring"]
+    }
+}
+
+### Add a document fetched from an external URL (let the API download it, if supported)
+POST http://localhost:881/api/sc/demo/v1/documents
+Content-Type: application/json
+Authorization: Basic c3VwZXJ1c2VyOlNZUw==
+
+{
+    "url": "https://raw.githubusercontent.com/intersystems/iris-vector-search-demo/main/README.md",
+    "metadata": {
+        "source": "github",
+        "origin": "external"
+    }
+}
+
 ### Similarity search
 POST http://localhost:881/api/sc/demo/v1/search
 Content-Type: application/json
@@ -25,5 +116,5 @@ Authorization: Basic c3VwZXJ1c2VyOlNZUw==
 ### Delete a document (replace <uid> with actual uid from add response)
 
 # DELETE http://localhost:881/api/sc/demo/v1/documents/<uid>
-DELETE http://localhost:881/api/sc/demo/v1/documents/cdaff3df-a61c-4535-97a9-ea399cd17938
+DELETE http://localhost:881/api/sc/demo/v1/documents/fc64dc75-6eb1-473e-a7c3-def0019909f7
 Authorization: Basic c3VwZXJ1c2VyOlNZUw==
